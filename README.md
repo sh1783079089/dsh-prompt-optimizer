@@ -1,6 +1,6 @@
 # Prompt optimizer
 
-[简体中文](docs/zh-CN/README.md)
+[简体中文](docs/zh-CN/README.md) · [Changelog](docs/en/CHANGELOG.md)
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
 [![DeepSeek Harness bundle plugin](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#installation)
