@@ -11,7 +11,7 @@
     "url": "git+https://github.com/sh1783079089/dsh-prompt-optimizer.git"
   },
   "scripts": {
-    "test": "node --check index.js && node --check client.js && node --test"
+    "test": "node --check src/index.js && node --check src/client.js && node --test"
   },
   "publishConfig": {
     "access": "public",
@@ -26,14 +26,14 @@
     "prompt-optimizer"
   ],
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
-    "index.js",
-    "client.js",
+    "src/index.js",
+    "src/client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",

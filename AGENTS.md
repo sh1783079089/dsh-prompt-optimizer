@@ -20,8 +20,8 @@ selected model.
 
 | Path | Role |
 |---|---|
-| `index.js` | Host half: the `/prompt-optimizer/optimize` endpoint, session reading, context compression, model calls. |
-| `client.js` | Browser half: the composer trigger, the dialog, and all CSS (an inline string). |
+| `src/index.js` | Host half: the `/prompt-optimizer/optimize` endpoint, session reading, context compression, model calls. |
+| `src/client.js` | Browser half: the composer trigger, the dialog, and all CSS (an inline string). |
 | `cordis.patch.yml` | Bundle row that inserts the plugin into the profile. |
 | `package.json` | Package metadata plus the `dsh.bundle` and `dsh.client` declarations. |
 | `locale/{en,zh}.json` | Plugin Manager title, description, and detail-document pointer. |
@@ -56,7 +56,7 @@ selected model.
    static resource and returns `405` with `Allow: GET, HEAD`. This was a real
    defect once.
 3. **Never require a Harness Client package** such as
-   `@deepseek-ai/dsh-client-ui-primitives` from `client.js`. Copy the markup and
+   `@deepseek-ai/dsh-client-ui-primitives` from `src/client.js`. Copy the markup and
    CSS from the host source instead; a throwing component blanks the slot entry.
 4. **Use DSH design tokens only**: `--dsw-alias-*`, `--dsw-radius-*`,
    `--dsw-font-*`, `--dsw-elevation-*`, `--dsh-content-font-size`. No literal

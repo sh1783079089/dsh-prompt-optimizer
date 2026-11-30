@@ -71,16 +71,17 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 
 ## How it works
 
-- The host in `index.js` registers `POST /prompt-optimizer/optimize`. It reads the session, builds the digest, and calls the model through `ctx.llm`.
-- The browser code in `client.js` registers the composer button, dialog, and plugin settings through `window.__ModuleLoader__`.
+- The host in `src/index.js` registers `POST /prompt-optimizer/optimize`. It reads the session, builds the digest, and calls the model through `ctx.llm`.
+- The browser code in `src/client.js` registers the composer button, dialog, and plugin settings through `window.__ModuleLoader__`.
 - The interface uses DSH design tokens for its theme and typography.
 
 ## Repository layout
 
 ```text
 .
-├── index.js           # Host endpoint, session digest, and model calls
-├── client.js          # Composer button, dialog, settings, and styles
+├── src/
+│   ├── index.js       # Host endpoint, session digest, and model calls
+│   └── client.js      # Composer button, dialog, settings, and styles
 ├── cordis.patch.yml   # DSH bundle patch
 ├── package.json      # Package metadata and client module declaration
 ├── locale/           # English and Chinese plugin manager text

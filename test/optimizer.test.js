@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
-import { apply } from '../index.js'
+import { apply } from '@tick47/dsh-prompt-optimizer'
 
 const optimized = JSON.stringify({
   status: 'optimized',

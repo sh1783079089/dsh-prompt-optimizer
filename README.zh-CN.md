@@ -76,16 +76,17 @@ npm install @tick47/dsh-prompt-optimizer
 
 ## 工作原理
 
-- **宿主半部**（`index.js`）注册一个 `POST /prompt-optimizer/optimize` 端点，负责读会话、压缩、调用 `ctx.llm`，并返回 `{ok, stage, prompt|questions, shape, notes, context}`。
-- **浏览器半部**（`client.js`）通过 `window.__ModuleLoader__` 注册 `conversation.input.left`（按钮）、`shell.overlay`（弹窗）和 `plugins.bundle.config`（插件设置）。
+- **宿主半部**（`src/index.js`）注册一个 `POST /prompt-optimizer/optimize` 端点，负责读会话、压缩、调用 `ctx.llm`，并返回 `{ok, stage, prompt|questions, shape, notes, context}`。
+- **浏览器半部**（`src/client.js`）通过 `window.__ModuleLoader__` 注册 `conversation.input.left`（按钮）、`shell.overlay`（弹窗）和 `plugins.bundle.config`（插件设置）。
 - 界面样式使用宿主的 `--dsw-alias-*`、`--dsw-radius-*`、`--dsw-font-*`、`--dsw-elevation-*` 设计令牌，跟随明暗主题与用户字号。
 
 ## 目录结构
 
 ```
 .
-├── index.js            # 宿主：优化端点、会话读取与压缩、模型调用
-├── client.js           # 浏览器：按钮、弹窗、样式
+├── src/
+│   ├── index.js        # 宿主：优化端点、会话读取与压缩、模型调用
+│   └── client.js       # 浏览器：按钮、弹窗、插件设置、样式
 ├── cordis.patch.yml    # bundle patch
 ├── package.json        # 包元信息与 dsh.client 声明
 ├── locale/             # 中英文显示标题与描述
