@@ -2,6 +2,6 @@
   "meta": {
     "title": "提示词优化",
     "description": "在消息框旁新增「优化提示词」按钮，可用对话模型或专用模型重写草稿。缺少必要信息时会先向你追问。",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/zh-CN/DETAIL.md"
   }
 }

@@ -1,8 +1,8 @@
 # Prompt optimizer
 
-[English](README.md)
+[English](../../README.md) · [变更日志](CHANGELOG.md)
 
-[![许可证：BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
+[![许可证：BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](../../LICENSE)
 [![DeepSeek Harness bundle 插件](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#安装)
 
 一个适用于 DeepSeek Harness（DSH）的提示词优化插件。在消息框旁新增一个按钮，点击后用对话模型或专用模型重写草稿。缺少必要信息时会先向你追问。
@@ -90,7 +90,9 @@ npm install @tick47/dsh-prompt-optimizer
 ├── cordis.patch.yml    # bundle patch
 ├── package.json        # 包元信息与 dsh.client 声明
 ├── locale/             # 中英文显示标题与描述
-├── docs/DETAIL.md      # 插件详情页文档
+├── docs/
+│   ├── en/            # 英文插件详情页
+│   └── zh-CN/         # 中文插件详情、说明与变更日志
 └── icon.svg            # 插件图标
 ```
 
@@ -118,4 +120,4 @@ npm pack --dry-run
 
 ## 许可
 
-[BSD 3-Clause](LICENSE)
+[BSD 3-Clause](../../LICENSE)

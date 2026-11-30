@@ -1,6 +1,6 @@
 # Prompt optimizer
 
-[简体中文](README.zh-CN.md)
+[简体中文](docs/zh-CN/README.md)
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
 [![DeepSeek Harness bundle plugin](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#installation)
@@ -85,7 +85,9 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 ├── cordis.patch.yml   # DSH bundle patch
 ├── package.json      # Package metadata and client module declaration
 ├── locale/           # English and Chinese plugin manager text
-├── docs/DETAIL.md     # Plugin details
+├── docs/
+│   ├── en/           # Plugin details
+│   └── zh-CN/        # Chinese plugin details, README, and changelog
 └── icon.svg           # Plugin icon
 ```
 

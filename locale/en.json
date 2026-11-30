@@ -2,6 +2,6 @@
   "meta": {
     "title": "Prompt optimizer",
     "description": "Adds an Optimize button beside the message box. Rewrite drafts with the conversation model or a dedicated model, with follow-up questions when details are missing.",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/en/DETAIL.md"
   }
 }

@@ -25,7 +25,8 @@ selected model.
 | `cordis.patch.yml` | Bundle row that inserts the plugin into the profile. |
 | `package.json` | Package metadata plus the `dsh.bundle` and `dsh.client` declarations. |
 | `locale/{en,zh}.json` | Plugin Manager title, description, and detail-document pointer. |
-| `docs/DETAIL.md` | The plugin's detail page (English). |
+| `docs/en/DETAIL.md` | The plugin's detail page (English). |
+| `docs/zh-CN/` | The Chinese detail page, README, and changelog. |
 | `icon.svg` | Plugin icon. |
 
 ## Architecture
@@ -111,9 +112,9 @@ in the same change.
 
 ## Documentation
 
-`docs/DETAIL.md` is the user-facing detail page. Keep it consistent with what the
-code actually does; do not document behaviour that is not implemented. Bump
-`CHANGELOG.md` under `[Unreleased]` for any user-visible change.
+Keep the English and Chinese detail pages in `docs/en/DETAIL.md` and
+`docs/zh-CN/DETAIL.md` consistent with the implementation. Bump
+`docs/zh-CN/CHANGELOG.md` under `[Unreleased]` for any user-visible change.
 
 ## Style
 
