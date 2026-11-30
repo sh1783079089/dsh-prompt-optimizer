@@ -10,6 +10,9 @@
     "type": "git",
     "url": "git+https://github.com/sh1783079089/dsh-prompt-optimizer.git"
   },
+  "scripts": {
+    "test": "node --check index.js && node --check client.js && node --test"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

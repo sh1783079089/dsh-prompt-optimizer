@@ -97,11 +97,18 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 ## Development
 
 ```sh
-node --check index.js
-node --check client.js
+npm test
+npm pack --dry-run
 ```
 
+GitHub Actions runs both checks on pushes to `main` and pull requests targeting
+`main`. The tests use simulated DSH services.
+
 After updating the bundle in place, quit DSH Desktop from the system tray and reopen it to load host changes. The running host can reuse the module cached for the same file path even after reinstalling the bundle.
+
+### Publishing
+
+This package uses GitHub Actions to automate publishing to npm.
 
 ## License
 

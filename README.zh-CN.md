@@ -103,11 +103,17 @@ npm install @tick47/dsh-prompt-optimizer
 ## 开发
 
 ```bash
-# 语法与逻辑冒烟（仅示例，仓库不含测试脚本）
-node --check client.js
+npm test
+npm pack --dry-run
 ```
 
+推送到 `main` 或发起目标分支为 `main` 的 PR 时，GitHub Actions 会运行这两项检查。测试使用模拟的 DSH 服务。
+
 在原目录更新 bundle 后，请从系统托盘退出 DSH Desktop 并重新打开，以加载宿主代码的改动。同一路径重新安装 bundle 时，正在运行的宿主仍可能复用旧模块。
+
+### 发布
+
+本包通过 GitHub Actions 自动化发布到 npm。
 
 ## 许可
 
