@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
 ### Added
 
 - 适配 DSH Go 原生界面：在 `package.json` 声明 `dshGo` 清单（`composer.actions` 快捷胶囊与底部 `sheet` 面板），并通过 `src/dsh-go.js` 复用宿主优化核心与摘要缓存。

@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
 ### Added
 
 - Added DSH Go native UI support: declared the `dshGo` manifest in `package.json` (`composer.actions` shortcut and `optimizer` bottom-sheet panel) and implemented `src/dsh-go.js` sharing the host optimization core and summary cache.
