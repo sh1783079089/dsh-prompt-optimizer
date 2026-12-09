@@ -44,3 +44,57 @@ jobs:
           }
           NODE
       - run: npm stage publish
+
+  github-release:
+    if: github.repository == 'sh1783079089/dsh-prompt-optimizer' && github.event.created
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Extract release notes
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs'
+
+          const tag = process.env.GITHUB_REF_NAME
+          const version = tag.replace(/^v/, '')
+          const escape = s => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+
+          function extractSection(path) {
+            const text = readFileSync(path, 'utf8')
+            const header = new RegExp(`^## \\[${escape(version)}\\][^\\n]*\\n`, 'mu')
+            const match = header.exec(text)
+            if (!match) return ''
+            const start = match.index + match[0].length
+            const rest = text.slice(start)
+            const next = rest.search(/^## \[/mu)
+            return (next === -1 ? rest : rest.slice(0, next)).trim()
+          }
+
+          const en = extractSection('docs/en/CHANGELOG.md')
+          const zh = extractSection('docs/zh-CN/CHANGELOG.md')
+          const parts = []
+          if (en) parts.push(en)
+          if (zh) parts.push('---\n\n' + zh)
+          if (parts.length > 0) {
+            writeFileSync('release-notes.md', parts.join('\n\n') + '\n')
+          }
+          NODE
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists."
+            exit 0
+          fi
+          if [ -s release-notes.md ]; then
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
