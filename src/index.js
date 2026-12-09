@@ -184,7 +184,7 @@ export function apply(ctx, config) {
     summaries.pending.clear()
   })
 
-  const registerWebRoute = webCtx => {
+  ctx.inject(['webServer'], webCtx => {
     if (typeof webCtx?.webServer?.register !== 'function') return
     webCtx.effect(() => {
       const unregister = webCtx.webServer.register({
@@ -194,12 +194,7 @@ export function apply(ctx, config) {
       })
       return () => unregister?.()
     })
-  }
-  if (typeof ctx.webServer?.register === 'function') {
-    registerWebRoute(ctx)
-  } else {
-    ctx.inject(['webServer'], registerWebRoute)
-  }
+  })
 
   ctx.inject(['dshGo'], dshGoCtx => {
     registerDshGo(dshGoCtx, {

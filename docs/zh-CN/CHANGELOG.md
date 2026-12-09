@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-09
+
+### Fixed
+
+- 修复在未声明顶层 `inject` 时直接读取 `ctx.webServer` 触发 Cordis v4 严格代理报错（`cannot get property "webServer" without inject`）的问题，改为统一通过 `ctx.inject(['webServer'], ...)` 注入访问。
+
 ## [0.2.3] - 2026-12-09
 
 ### Added

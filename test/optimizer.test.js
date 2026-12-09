@@ -34,12 +34,25 @@ function optimizer(t, { history = [], reply = optimized } = {}) {
     },
   }
   let route
-  apply({
+  const webServer = { register: definition => { route = definition } }
+  const rootCtx = {
     get: name => services[name],
     effect: register => t.after(register()),
-    inject() {},
-    webServer: { register: definition => { route = definition } },
-  }, { provider: 'test-provider', model: 'test-model' })
+    // Simulate Cordis v4 strict property guard: touching ctx.webServer without inject throws.
+    get webServer() {
+      throw new Error('cannot get property "webServer" without inject')
+    },
+    inject(deps, callback) {
+      if (Array.isArray(deps) && deps.includes('webServer')) {
+        callback({
+          get: name => services[name],
+          effect: register => t.after(register()),
+          webServer,
+        })
+      }
+    },
+  }
+  apply(rootCtx, { provider: 'test-provider', model: 'test-model' })
   assert.equal(route.kind, 'exact')
   assert.equal(route.path, '/prompt-optimizer/optimize')
 

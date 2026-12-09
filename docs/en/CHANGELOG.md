@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-09
+
+### Fixed
+
+- Avoid reading `ctx.webServer` outside `ctx.inject(['webServer'], ...)` so Cordis v4 strict property guards never throw `cannot get property "webServer" without inject`.
+
 ## [0.2.3] - 2026-12-09
 
 ### Added
