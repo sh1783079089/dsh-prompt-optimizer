@@ -5,6 +5,7 @@
 [![许可证：BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](../../LICENSE)
 [![DeepSeek Harness bundle 插件](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#安装)
 [![支持 DSH Go 原生界面](https://img.shields.io/badge/DSH_Go-Native_UI-0d9488)](#dsh-go-原生界面)
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/sh1783079089/dsh-prompt-optimizer)
 
 一个适用于 DeepSeek Harness（DSH）的提示词优化插件。在消息框旁新增一个按钮，点击后用对话模型或专用模型重写草稿。缺少必要信息时会先向你追问。
 
