@@ -11,7 +11,7 @@
     "url": "git+https://github.com/sh1783079089/dsh-prompt-optimizer.git"
   },
   "scripts": {
-    "test": "node --check src/index.js && node --check src/client.js && node --test"
+    "test": "node --check src/index.js && node --check src/dsh-go.js && node --check src/client.js && node --test"
   },
   "publishConfig": {
     "access": "public",
@@ -33,6 +33,7 @@
   },
   "files": [
     "src/index.js",
+    "src/dsh-go.js",
     "src/client.js",
     "cordis.patch.yml",
     "locale/*.json",
@@ -52,6 +53,39 @@
         "@deepseek-ai/dsh-client-ui-plugin-manager",
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "提示词优化",
+      "en": "Prompt optimizer"
+    },
+    "icon": "sparkle",
+    "wants": ["draft"],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "optimize",
+          "label": {
+            "zh": "优化提示词",
+            "en": "Optimize"
+          },
+          "icon": "sparkle"
+        }
+      ],
+      "panels": [
+        {
+          "id": "optimizer",
+          "title": {
+            "zh": "提示词优化",
+            "en": "Prompt optimizer"
+          },
+          "icon": "sparkle",
+          "placement": ["chat.panel", "session.tab"],
+          "presentation": "sheet"
+        }
       ]
     }
   }

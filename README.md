@@ -4,6 +4,7 @@
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
 [![DeepSeek Harness bundle plugin](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#installation)
+[![DSH Go Native UI](https://img.shields.io/badge/DSH_Go-Native_UI-0d9488)](#dsh-go-native-ui)
 
 Prompt optimizer is a DeepSeek Harness (DSH) bundle plugin that adds an **Optimize prompt** button to the composer. It rewrites your draft with the conversation model or a dedicated model and asks follow-up questions when important details are missing.
 
@@ -16,6 +17,7 @@ The optimizer can use a compact digest of the current conversation, so it can re
 - Edit the rewritten prompt, insert it into the composer, or copy it to the clipboard.
 - Use the current conversation as context and see how much history the optimizer used.
 - Set the context defaults in the plugin settings, and change them for a single request from the dialog.
+- Works in both DSH Web/Desktop and the **DSH Go** native Flutter interface (composer action + bottom-sheet panel).
 
 ## Output shapes
 
@@ -69,11 +71,20 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 | `contextDefault` | `on` | Whether a new optimization request starts with the conversation context on or off. |
 | `summaryMode` | `ai` | `ai` summarizes the history with one extra model call; `local` compresses it without one. |
 
+## DSH Go native UI
+
+On hosts running the [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) bridge, the plugin also registers a native **Optimize** composer action (`composer.actions`) and a bottom-sheet panel (`optimizer`):
+
+- Tapping **Optimize** when the composer already has text opens the sheet and starts optimizing immediately. When the composer is empty, it opens the View v2 draft form (with a View v1 fallback on older app versions).
+- Clarifying questions, context toggles, and results share the same host logic and 30-minute summary cache as the web UI.
+- **Note on inserting**: Current DSH Go versions do not support replacing the composer draft in place. **Insert into composer** only appends at the caret (max 2,000 characters; longer prompts fall back to clipboard copy) and may not work as a replacement — use **Copy** first.
+
 ## How it works
 
-- The host in `src/index.js` registers `POST /prompt-optimizer/optimize`. It reads the session, builds the digest, and calls the model through `ctx.llm`.
+- The host in `src/index.js` registers `POST /prompt-optimizer/optimize` when `webServer` is available and mounts the DSH Go bridge when `ctx.dshGo` is present. It reads the session, builds the digest, and calls the model through `ctx.llm`.
+- The DSH Go adapter in `src/dsh-go.js` handles the `optimize` composer action and the `optimizer` bottom-sheet panel (View v2 with View v1 fallback).
 - The browser code in `src/client.js` registers the composer button, dialog, and plugin settings through `window.__ModuleLoader__`.
-- The interface uses DSH design tokens for its theme and typography.
+- The web interface uses DSH design tokens for its theme and typography.
 
 ## Repository layout
 
@@ -81,13 +92,14 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 .
 ├── src/
 │   ├── index.js       # Host endpoint, session digest, and model calls
-│   └── client.js      # Composer button, dialog, settings, and styles
+│   ├── dsh-go.js      # DSH Go native composer action and bottom-sheet panel
+│   └── client.js      # Browser composer button, dialog, settings, and styles
 ├── cordis.patch.yml   # DSH bundle patch
-├── package.json      # Package metadata and client module declaration
-├── locale/           # English and Chinese plugin manager text
+├── package.json       # Package metadata, dsh.client, and dshGo manifest
+├── locale/            # English and Chinese plugin manager text
 ├── docs/
-│   ├── en/           # Plugin details
-│   └── zh-CN/        # Chinese plugin details, README, and changelog
+│   ├── en/            # English plugin details and changelog
+│   └── zh-CN/         # Chinese plugin details, README, and changelog
 └── icon.svg           # Plugin icon
 ```
 

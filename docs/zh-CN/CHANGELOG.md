@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- 适配 DSH Go 原生界面：在 `package.json` 声明 `dshGo` 清单（`composer.actions` 快捷胶囊与底部 `sheet` 面板），并通过 `src/dsh-go.js` 复用宿主优化核心与摘要缓存。
+- 输入框有草稿时点击胶囊自动开始优化，空草稿时打开视图 v2 表单；结果页保留「插入输入框」并注明当前 DSH Go 版本暂不支持原地替换，优先推荐使用「复制」。
+- 解除 `webServer` 硬依赖（改为可选注入），并为 `Config` 字段补充中英文描述元数据。
+
 ## [0.2.1] - 2026-11-30
 
 ### Added

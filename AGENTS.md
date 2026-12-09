@@ -20,10 +20,11 @@ selected model.
 
 | Path | Role |
 |---|---|
-| `src/index.js` | Host half: the `/prompt-optimizer/optimize` endpoint, session reading, context compression, model calls. |
+| `src/index.js` | Host half: the `/prompt-optimizer/optimize` endpoint, session reading, context compression, model calls, and optional `ctx.dshGo` wiring. |
+| `src/dsh-go.js` | DSH Go native adapter: `composer.actions` (`optimize`) and `panels` (`optimizer` bottom sheet, View v2 with View v1 fallback). |
 | `src/client.js` | Browser half: the composer trigger, the dialog, and all CSS (an inline string). |
 | `cordis.patch.yml` | Bundle row that inserts the plugin into the profile. |
-| `package.json` | Package metadata plus the `dsh.bundle` and `dsh.client` declarations. |
+| `package.json` | Package metadata plus the `dsh.bundle`, `dsh.client`, and `dshGo` declarations. |
 | `locale/{en,zh}.json` | Plugin Manager title, description, and detail-document pointer. |
 | `docs/en/DETAIL.md` | The plugin's detail page (English). |
 | `docs/zh-CN/` | The Chinese detail page, README, and changelog. |
@@ -31,9 +32,10 @@ selected model.
 
 ## Architecture
 
-- **Host half** registers a `POST` route on `ctx.webServer`. It resolves the
-  model route from config or `ctx.get('agentDefaultModel').currentSelection()`,
-  reads the calling session through `ctx.get('sessions').get(sessionId)` and
+- **Host half** registers a `POST` route on `ctx.webServer` (optional) and
+  mounts `src/dsh-go.js` when `ctx.dshGo` is injected. It resolves the model
+  route from config or `ctx.get('agentDefaultModel').currentSelection()`, reads
+  the calling session through `ctx.get('sessions').get(sessionId)` and
   `Session.deriveMessages()`, and reuses or generates an AI summary for the
   filtered conversation. Both the summary and the optimization use
   `ctx.llm.prepareCall(...)` and `call.stream(...)`.

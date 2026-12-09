@@ -106,6 +106,21 @@ deadline.
 The optimization call requests up to 2,000 output tokens. Preparing a new AI
 summary adds one model call. Drafts and answers stay within the request.
 
+## DSH Go native UI
+
+On hosts running the DSH Go bridge, the plugin also contributes a native
+**Optimize** composer action and a bottom-sheet panel (`optimizer`):
+
+- Tapping **Optimize** with text already in the composer opens the sheet and
+  starts optimizing immediately. With an empty composer, it opens the draft form
+  (supporting View v2 inputs, with a View v1 fallback on older apps).
+- Clarifying questions, context toggles, and results share the same host logic
+  and summary cache as the web dialog.
+- **Note on inserting**: Current DSH Go versions do not support replacing the
+  composer draft in place. **Insert into composer** appends at the caret (up to
+  2,000 characters; longer prompts fall back to clipboard copy) and may not
+  behave as a full replacement — **Copy** is recommended as the primary action.
+
 ## Limits
 
 - The dialog needs a selected model route. With none selected the request is

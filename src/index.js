@@ -9,6 +9,8 @@
  * @module @tick47/dsh-prompt-optimizer
  */
 
+import { registerDshGo } from './dsh-go.js'
+
 /** Route the browser half calls; kept in sync with `client.js`. */
 const ENDPOINT = '/prompt-optimizer/optimize'
 
@@ -41,28 +43,32 @@ const SUMMARY_SYSTEM = [
   '按需要使用目标、约束、进展和待处理分组。只陈述历史中有依据的内容，省略开场白。',
 ].join('\n')
 
-const modelConfigField = {
-  type: 'string',
-  meta: { default: '', volatile: true },
-  toJSON() {
-    return { type: this.type, meta: { ...this.meta } }
-  },
+function stringConfigField(description) {
+  return {
+    type: 'string',
+    meta: { default: '', volatile: true, description },
+    toJSON() {
+      return { type: this.type, meta: { ...this.meta } }
+    },
+  }
 }
-const numberConfigField = {
-  type: 'number',
-  meta: { default: 0, volatile: true },
-  toJSON() {
-    return { type: this.type, meta: { ...this.meta } }
-  },
+function numberConfigField(description) {
+  return {
+    type: 'number',
+    meta: { default: 0, volatile: true, description },
+    toJSON() {
+      return { type: this.type, meta: { ...this.meta } }
+    },
+  }
 }
 const modelConfigFields = {
-  modelMode: modelConfigField,
-  provider: modelConfigField,
-  model: modelConfigField,
-  contextDefault: modelConfigField,
-  summaryMode: modelConfigField,
-  maxContextChars: numberConfigField,
-  timeoutMs: numberConfigField,
+  modelMode: stringConfigField({ zh: '优化时使用的模型模式（conversation / dedicated）', en: 'Model mode (conversation / dedicated)' }),
+  provider: stringConfigField({ zh: '专用模型提供商', en: 'Dedicated model provider' }),
+  model: stringConfigField({ zh: '专用模型名称', en: 'Dedicated model ID' }),
+  contextDefault: stringConfigField({ zh: '默认是否携带会话上下文（on / off）', en: 'Default conversation context (on / off)' }),
+  summaryMode: stringConfigField({ zh: '上下文整理方式（ai / local）', en: 'Context preparation mode (ai / local)' }),
+  maxContextChars: numberConfigField({ zh: '上下文字符预算（默认 6000，上限 24000）', en: 'Context character budget (default 6000, max 24000)' }),
+  timeoutMs: numberConfigField({ zh: '请求总超时毫秒数（默认 90000）', en: 'Total request timeout in ms (default 90000)' }),
 }
 // Accepted string values; a field without an entry takes any non-empty string.
 const CONFIG_VALUES = {
@@ -117,30 +123,50 @@ export const Config = {
   },
 }
 
-/** Hard dependency: without the browser carrier this bundle has no surface. */
-export const inject = ['webServer']
+/** Optional browser carrier; the plugin also runs in dsh-go native hosts. */
+export const inject = { optional: ['webServer'] }
 
 /**
- * Register the optimization endpoint.
- * @param ctx - context exposing the browser carrier and the model services.
+ * Register the HTTP endpoint (for Web UI) and the optional dsh-go native bridge.
+ * @param ctx - context exposing the browser carrier, dsh-go bridge, and model services.
  * @param config - optional route, timeout, and context-budget overrides.
  */
 export function apply(ctx, config) {
   const options = config ?? {}
-  ctx.effect(() => {
-    const summaries = { cached: new Map(), pending: new Map(), lifetime: new AbortController() }
-    const unregister = ctx.webServer.register({
-      kind: 'exact',
-      path: ENDPOINT,
-      handler: (request, response) => serve(ctx, options, summaries, request, response),
-    })
-    return () => {
-      summaries.lifetime.abort()
-      for (const key of summaries.cached.keys()) dropSummary(summaries.cached, key)
-      summaries.pending.clear()
-      unregister?.()
-    }
+  const summaries = { cached: new Map(), pending: new Map(), lifetime: new AbortController() }
+  ctx.effect(() => () => {
+    summaries.lifetime.abort()
+    for (const key of summaries.cached.keys()) dropSummary(summaries.cached, key)
+    summaries.pending.clear()
   })
+
+  const registerWebRoute = webCtx => {
+    if (typeof webCtx?.webServer?.register !== 'function') return
+    webCtx.effect(() => {
+      const unregister = webCtx.webServer.register({
+        kind: 'exact',
+        path: ENDPOINT,
+        handler: (request, response) => serve(ctx, options, summaries, request, response),
+      })
+      return () => unregister?.()
+    })
+  }
+  if (typeof ctx.webServer?.register === 'function') {
+    registerWebRoute(ctx)
+  } else {
+    ctx.inject(['webServer'], registerWebRoute)
+  }
+
+  ctx.inject(['dshGo'], dshGoCtx => {
+    registerDshGo(dshGoCtx, {
+      optimize: body => handle(ctx, options, summaries, body),
+      readDefaults: () => ({
+        useContext: configString(options.contextDefault) !== 'off',
+        summaryMode: normalizeSummaryMode(configString(options.summaryMode)) ?? 'ai',
+      }),
+    })
+  })
+
   ctx.inject(['settings'], settingsCtx => {
     if (typeof settingsCtx.settings.configure !== 'function') return
     settingsCtx.effect(() => settingsCtx.settings.configure({ auto: false }, ctx.fiber))

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added DSH Go native UI support: declared the `dshGo` manifest in `package.json` (`composer.actions` shortcut and `optimizer` bottom-sheet panel) and implemented `src/dsh-go.js` sharing the host optimization core and summary cache.
+- Tapping the composer action with a non-empty draft starts optimizing immediately as the sheet opens; an empty draft opens the View v2 form (with View v1 fallback). Kept **Insert into composer** in results with a note that current DSH Go does not support in-place replacement (prefer **Copy**).
+- Made `webServer` an optional host dependency and added bilingual descriptions to `Config` fields for native plugin settings pages.
+
 ## [0.2.1] - 2026-11-30
 
 ### Added

@@ -4,6 +4,7 @@
 
 [![许可证：BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](../../LICENSE)
 [![DeepSeek Harness bundle 插件](https://img.shields.io/badge/DeepSeek_Harness-Bundle_plugin-2563eb)](#安装)
+[![支持 DSH Go 原生界面](https://img.shields.io/badge/DSH_Go-Native_UI-0d9488)](#dsh-go-原生界面)
 
 一个适用于 DeepSeek Harness（DSH）的提示词优化插件。在消息框旁新增一个按钮，点击后用对话模型或专用模型重写草稿。缺少必要信息时会先向你追问。
 
@@ -18,6 +19,7 @@
 - **两种输出形态**：见下文。
 - **会话上下文**：自动读取本会话消息并压缩，供优化模型参考。
 - **上下文默认值**：在插件设置里决定默认是否带上下文、以及用 AI 摘要还是本地压缩；弹窗里点草稿上方的上下文图标只改这一次。
+- **DSH Go 原生适配**：同时支持 DSH 桌面/网页版与 **DSH Go** 移动端原生界面（输入框胶囊 + 底部弹层）。
 
 ## 两种输出形态
 
@@ -74,11 +76,20 @@ npm install @tick47/dsh-prompt-optimizer
 | `contextDefault` | `on` | 新优化请求默认是否带会话上下文：`on` 或 `off` |
 | `summaryMode` | `ai` | `ai` 用一次额外模型调用生成摘要；`local` 用本地压缩，不额外调用 |
 
+## DSH Go 原生界面
+
+在带有 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 桥接的宿主中，插件同时注册原生的 **优化提示词** 输入框胶囊（`composer.actions`）和底部弹层面板（`optimizer`）：
+
+- 输入框已有草稿时，点按「优化提示词」会打开弹层并直接开始优化；草稿为空时打开视图 v2 编辑表单（旧版 App 自动降级为 v1 视图）。
+- 追问表单、上下文开关与优化结果均与网页版共用同一套宿主逻辑和 30 分钟摘要缓存。
+- **回填说明**：当前版本 DSH Go 暂不支持原地替换输入框草稿，「插入输入框」仅在光标处追加（限 2,000 字，超出时自动转为复制），可能不起预期作用，建议优先使用「复制」。
+
 ## 工作原理
 
-- **宿主半部**（`src/index.js`）注册一个 `POST /prompt-optimizer/optimize` 端点，负责读会话、压缩、调用 `ctx.llm`，并返回 `{ok, stage, prompt|questions, shape, notes, context}`。
+- **宿主半部**（`src/index.js`）在存在 `webServer` 时注册 `POST /prompt-optimizer/optimize` 端点，在存在 `ctx.dshGo` 时挂载 DSH Go 原生适配层；负责读会话、压缩、调用 `ctx.llm`。
+- **DSH Go 原生适配**（`src/dsh-go.js`）处理输入框 `optimize` 胶囊与 `optimizer` 底部弹层（支持视图 v2 表单与旧版 v1 降级）。
 - **浏览器半部**（`src/client.js`）通过 `window.__ModuleLoader__` 注册 `conversation.input.left`（按钮）、`shell.overlay`（弹窗）和 `plugins.bundle.config`（插件设置）。
-- 界面样式使用宿主的 `--dsw-alias-*`、`--dsw-radius-*`、`--dsw-font-*`、`--dsw-elevation-*` 设计令牌，跟随明暗主题与用户字号。
+- 网页端样式使用宿主的 `--dsw-alias-*`、`--dsw-radius-*`、`--dsw-font-*`、`--dsw-elevation-*` 设计令牌，跟随明暗主题与用户字号。
 
 ## 目录结构
 
@@ -86,13 +97,14 @@ npm install @tick47/dsh-prompt-optimizer
 .
 ├── src/
 │   ├── index.js        # 宿主：优化端点、会话读取与压缩、模型调用
+│   ├── dsh-go.js       # DSH Go 原生适配：输入框胶囊与底部弹层面板
 │   └── client.js       # 浏览器：按钮、弹窗、插件设置、样式
 ├── cordis.patch.yml    # bundle patch
-├── package.json        # 包元信息与 dsh.client 声明
+├── package.json        # 包元信息、dsh.client 与 dshGo 清单
 ├── locale/             # 中英文显示标题与描述
 ├── docs/
-│   ├── en/            # 英文插件详情页
-│   └── zh-CN/         # 中文插件详情、说明与变更日志
+│   ├── en/             # 英文插件详情与变更日志
+│   └── zh-CN/          # 中文插件详情、说明与变更日志
 └── icon.svg            # 插件图标
 ```
 
