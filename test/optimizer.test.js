@@ -305,6 +305,20 @@ test('dsh-go falls back to copy when insert exceeds 2000 chars and degrades to v
 test('host exports Cordis v4 compatible inject and Schemastery union/const Config for dsh-go settings', () => {
   assert.equal(plugin.inject, undefined)
 
+  // Verify live Config.dict runtime shape (walked directly by @deepseek-ai/dsh-settings volatileForm).
+  for (const [key, field] of Object.entries(Config.dict)) {
+    assert.equal(typeof field.toJSON, 'function', `${key} should expose toJSON()`)
+    assert.equal(field.meta.volatile, true, `${key} should be volatile`)
+    if (field.type === 'union') {
+      assert.ok(Array.isArray(field.list) && field.list.length === 3, `${key} union must expose list`)
+      for (const item of field.list) {
+        assert.equal(item.type, 'const')
+        assert.equal(item.meta.volatile, true)
+        assert.equal(typeof item.toJSON, 'function')
+      }
+    }
+  }
+
   const json = Config.toJSON()
   assert.equal(json.uid, 0)
   const root = json.refs[0]
@@ -318,6 +332,7 @@ test('host exports Cordis v4 compatible inject and Schemastery union/const Confi
     for (const ref of node.list) {
       const choice = json.refs[ref]
       assert.equal(choice.type, 'const')
+      assert.equal(choice.meta.volatile, true)
       assert.equal(typeof choice.value, 'string')
       assert.ok(choice.meta.description.zh && choice.meta.description.en)
     }

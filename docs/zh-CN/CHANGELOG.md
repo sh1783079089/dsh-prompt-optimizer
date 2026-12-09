@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-09
+
+### Fixed
+
+- 修复 `Config.dict` 运行时 Schemastery 节点结构：`union` 节点改用标准 `list` 存放带 `meta.volatile: true` 的 `const` 子节点，并为全部节点补齐 `toJSON()`，解决 DSH Desktop 启动阶段 `settingsAndReference` Web RPC 失败的问题。
+
 ## [0.2.4] - 2026-12-09
 
 ### Fixed

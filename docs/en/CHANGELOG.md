@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-09
+
+### Fixed
+
+- Fixed `Config.dict` runtime Schemastery nodes for `@deepseek-ai/dsh-settings` (`union` nodes now expose `list` of `const` nodes with `meta.volatile: true`, and all nodes implement `toJSON()`), resolving the DSH Desktop `settingsAndReference` startup RPC failure.
+
 ## [0.2.4] - 2026-12-09
 
 ### Fixed

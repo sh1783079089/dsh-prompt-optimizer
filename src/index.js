@@ -47,19 +47,45 @@ function stringConfigField(description) {
   return {
     type: 'string',
     meta: { default: '', volatile: true, description },
+    toJSON() {
+      return { type: this.type, meta: { ...this.meta } }
+    },
+  }
+}
+function constConfigNode(value, description) {
+  return {
+    type: 'const',
+    value,
+    meta: { required: true, volatile: true, description },
+    toJSON() {
+      return { type: this.type, value: this.value, meta: { ...this.meta } }
+    },
   }
 }
 function enumConfigField(description, choices) {
   return {
     type: 'union',
     meta: { default: '', volatile: true, description },
-    choices,
+    list: choices.map(choice => constConfigNode(choice.value, choice.description)),
+    toJSON() {
+      return {
+        type: this.type,
+        meta: { ...this.meta },
+        list: this.list.map(item => item.toJSON()),
+      }
+    },
   }
 }
 function numberConfigField(description, { min = 0, max } = {}) {
   const meta = { default: 0, volatile: true, min, description }
   if (max !== undefined) meta.max = max
-  return { type: 'number', meta }
+  return {
+    type: 'number',
+    meta,
+    toJSON() {
+      return { type: this.type, meta: { ...this.meta } }
+    },
+  }
 }
 const modelConfigFields = {
   modelMode: enumConfigField(
@@ -116,15 +142,11 @@ export const Config = {
     const dict = {}
     let nextUid = 1
     for (const [key, field] of Object.entries(modelConfigFields)) {
-      if (field.type === 'union' && Array.isArray(field.choices)) {
+      if (field.type === 'union' && Array.isArray(field.list)) {
         const list = []
-        for (const choice of field.choices) {
+        for (const item of field.list) {
           const choiceUid = nextUid++
-          refs[choiceUid] = {
-            type: 'const',
-            meta: { required: true, description: choice.description },
-            value: choice.value,
-          }
+          refs[choiceUid] = item.toJSON()
           list.push(choiceUid)
         }
         const fieldUid = nextUid++
@@ -132,7 +154,7 @@ export const Config = {
         dict[key] = fieldUid
       } else {
         const fieldUid = nextUid++
-        refs[fieldUid] = { type: field.type, meta: { ...field.meta } }
+        refs[fieldUid] = field.toJSON()
         dict[key] = fieldUid
       }
     }
