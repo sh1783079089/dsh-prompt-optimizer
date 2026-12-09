@@ -14,6 +14,7 @@
  */
 
 const ACTION_ID = 'optimize'
+const TOOL_ACTION_ID = 'optimize-tool'
 const PANEL_ID = 'optimizer'
 const MAX_SESSIONS = 16
 const IDLE_TTL_MS = 5 * 60_000
@@ -277,7 +278,7 @@ export function registerDshGo(ctx, { optimize, readDefaults }) {
   }
 
   ctx.effect(() => {
-    const offAction = dshGo.on(ACTION_ID, (scope, event) => {
+    const onTrigger = (scope, event) => {
       const state = getOrCreate(scope, event?.locale)
       const defaults = readDefaults()
       const incomingDraft = typeof scope?.draft === 'string' ? scope.draft.trim() : ''
@@ -303,7 +304,10 @@ export function registerDshGo(ctx, { optimize, readDefaults }) {
       }
       pushData(state)
       return { open: `panel:${PANEL_ID}` }
-    })
+    }
+
+    const offAction = dshGo.on(ACTION_ID, onTrigger)
+    const offTool = dshGo.on(TOOL_ACTION_ID, onTrigger)
 
     const offPanel = dshGo.panel(PANEL_ID, {
       view(scope, caps) {
@@ -408,6 +412,7 @@ export function registerDshGo(ctx, { optimize, readDefaults }) {
     return () => {
       disposed = true
       offAction?.()
+      offTool?.()
       offPanel?.()
       for (const key of [...sessions.keys()]) dropSession(key)
     }
@@ -448,6 +453,16 @@ function toPanelData(state) {
   }
 }
 
+function hasComponent(caps, name) {
+  return Array.isArray(caps?.components) && caps.components.includes(name)
+}
+
+function wrapRoot(v2, children) {
+  return v2
+    ? { v: 2, accent: 'app', type: 'stack', children }
+    : { type: 'stack', children }
+}
+
 function buildView(state, caps) {
   const locale = pickLocale(caps?.locale ?? state.locale)
   const t = STRINGS[locale] ?? STRINGS.en
@@ -469,16 +484,23 @@ function buildView(state, caps) {
       type: 'actions',
       items: [{ label: t.cancel, action: 'cancel', icon: 'stop' }],
     })
-    return v2
-      ? { v: 2, type: 'stack', children }
-      : { type: 'stack', children }
+    return wrapRoot(v2, children)
   }
 
   if (state.view === 'questions' && state.questions.length > 0) {
     children.push({ type: 'callout', text: v2 ? t.questionsHint : t.v1QuestionsHint, tone: 'info' })
     if (contextLine) children.push({ type: 'text', text: contextLine, tone: 'muted' })
     if (state.draft.length > 0) {
-      children.push({ type: 'text', text: `${t.original}: ${truncateChars(state.draft, 400)}`, tone: 'muted' })
+      if (v2 && hasComponent(caps, 'collapsible')) {
+        children.push({
+          type: 'collapsible',
+          label: t.original,
+          expanded: false,
+          children: [{ type: 'text', text: truncateChars(state.draft, 600), tone: 'muted' }],
+        })
+      } else {
+        children.push({ type: 'text', text: `${t.original}: ${truncateChars(state.draft, 400)}`, tone: 'muted' })
+      }
     }
     if (v2) {
       const fields = state.questions.map((question, index) => ({
@@ -507,33 +529,43 @@ function buildView(state, caps) {
         { label: t.back, action: 'back', icon: 'edit' },
       ],
     })
-    return v2
-      ? { v: 2, type: 'stack', children }
-      : { type: 'stack', children }
+    return wrapRoot(v2, children)
   }
 
   if (state.view === 'result' && state.result.length > 0) {
     const shapeLabel = state.shape === 'continue'
       ? t.shapeContinue
       : state.shape === 'fresh' ? t.shapeFresh : ''
-    if (v2 && shapeLabel) {
+    if (v2 && hasComponent(caps, 'badge') && shapeLabel) {
       children.push({ type: 'badge', text: shapeLabel, tone: 'info' })
     } else if (shapeLabel) {
       children.push({ type: 'text', text: shapeLabel, tone: 'muted' })
     }
     if (contextLine) children.push({ type: 'text', text: contextLine, tone: 'muted' })
 
-    if (v2 && Array.isArray(caps?.components) && caps.components.includes('codeBlock')) {
+    if (v2 && hasComponent(caps, 'codeBlock')) {
       children.push({ type: 'codeBlock', code: truncateChars(state.result, MAX_COPY_CHARS), language: 'markdown' })
     } else {
       children.push({ type: 'text', text: truncateChars(state.result, MAX_TEXT_CHARS) })
     }
 
     if (state.notes.length > 0) {
-      children.push({
-        type: 'list',
-        items: state.notes.slice(0, 10).map(note => ({ title: truncateChars(String(note), 180) })),
-      })
+      if (v2 && hasComponent(caps, 'collapsible')) {
+        children.push({
+          type: 'collapsible',
+          label: t.notes,
+          expanded: true,
+          children: [{
+            type: 'list',
+            items: state.notes.slice(0, 10).map(note => ({ title: truncateChars(String(note), 180) })),
+          }],
+        })
+      } else {
+        children.push({
+          type: 'list',
+          items: state.notes.slice(0, 10).map(note => ({ title: truncateChars(String(note), 180) })),
+        })
+      }
     }
 
     children.push({ type: 'callout', text: t.insertNote, tone: 'warn' })
@@ -546,9 +578,7 @@ function buildView(state, caps) {
         { label: t.back, action: 'back', icon: 'edit' },
       ],
     })
-    return v2
-      ? { v: 2, type: 'stack', children }
-      : { type: 'stack', children }
+    return wrapRoot(v2, children)
   }
 
   // Default: `edit` view.
@@ -587,7 +617,7 @@ function buildView(state, caps) {
         },
       ],
     })
-    return { v: 2, type: 'stack', children }
+    return wrapRoot(true, children)
   }
 
   children.push({ type: 'callout', text: t.v1Hint, tone: 'info' })
@@ -598,7 +628,7 @@ function buildView(state, caps) {
       items: [{ label: t.optimize, action: 'optimize', icon: 'sparkle', style: 'primary' }],
     })
   }
-  return { type: 'stack', children }
+  return wrapRoot(false, children)
 }
 
 function formatContextLine(state, t) {

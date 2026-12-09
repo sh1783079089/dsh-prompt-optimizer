@@ -109,13 +109,18 @@ summary adds one model call. Drafts and answers stay within the request.
 ## DSH Go native UI
 
 On hosts running the DSH Go bridge, the plugin also contributes a native
-**Optimize** composer action and a bottom-sheet panel (`optimizer`):
+**Optimize** composer action, a `+` drawer tool tile (`composer.tools`), and a
+bottom-sheet panel (`optimizer`):
 
 - Tapping **Optimize** with text already in the composer opens the sheet and
   starts optimizing immediately. With an empty composer, it opens the draft form
-  (supporting View v2 inputs, with a View v1 fallback on older apps).
+  (supporting View v2 inputs, collapsible sections, and a View v1 fallback on
+  older apps).
 - Clarifying questions, context toggles, and results share the same host logic
   and summary cache as the web dialog.
+- Plugin settings render natively in DSH Go with dropdown pickers for enum
+  options and bounded numeric fields, alongside the web settings link for
+  catalog model selection.
 - **Note on inserting**: Current DSH Go versions do not support replacing the
   composer draft in place. **Insert into composer** appends at the caret (up to
   2,000 characters; longer prompts fall back to clipboard copy) and may not

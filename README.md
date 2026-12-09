@@ -73,10 +73,11 @@ The same page sets the **context budget** (6,000 / 12,000 / 24,000 characters) a
 
 ## DSH Go native UI
 
-On hosts running the [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) bridge, the plugin also registers a native **Optimize** composer action (`composer.actions`) and a bottom-sheet panel (`optimizer`):
+On hosts running the [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) bridge, the plugin also registers a native **Optimize** composer action (`composer.actions`), a `+` drawer tool tile (`composer.tools`), and a bottom-sheet panel (`optimizer`):
 
 - Tapping **Optimize** when the composer already has text opens the sheet and starts optimizing immediately. When the composer is empty, it opens the View v2 draft form (with a View v1 fallback on older app versions).
 - Clarifying questions, context toggles, and results share the same host logic and 30-minute summary cache as the web UI.
+- Plugin settings render natively in DSH Go with dropdown pickers for model mode, context default, and summary mode, plus bounded numeric fields and a top shortcut to the web settings page for model catalog selection.
 - **Note on inserting**: Current DSH Go versions do not support replacing the composer draft in place. **Insert into composer** only appends at the caret (max 2,000 characters; longer prompts fall back to clipboard copy) and may not work as a replacement — use **Copy** first.
 
 ## How it works

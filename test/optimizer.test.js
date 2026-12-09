@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
-import { apply } from '@tick47/dsh-prompt-optimizer'
+import * as plugin from '@tick47/dsh-prompt-optimizer'
+const { apply, Config } = plugin
 
 const optimized = JSON.stringify({
   status: 'optimized',
@@ -198,6 +199,7 @@ async function flushAsync() {
 test('dsh-go composer action opens sheet and auto-optimizes non-empty draft', async t => {
   const { handlers, panels, refreshes, calls } = dshGoHost(t)
   assert.ok(handlers.has('optimize'))
+  assert.ok(handlers.has('optimize-tool'))
   assert.ok(panels.has('optimizer'))
 
   const emitted = []
@@ -285,4 +287,35 @@ test('dsh-go falls back to copy when insert exceeds 2000 chars and degrades to v
   const v1View = panel.view({ sessionId: 'test-session' }, { protocol: 1, app: '1.0.0', locale: 'en-US', surfaces: ['panels'], components: ['stack', 'text', 'callout', 'list', 'actions'] })
   assert.equal(v1View.v, undefined)
   assert.equal(v1View.type, 'stack')
+})
+
+test('host exports Cordis v4 compatible inject and Schemastery union/const Config for dsh-go settings', () => {
+  assert.equal(plugin.inject, undefined)
+
+  const json = Config.toJSON()
+  assert.equal(json.uid, 0)
+  const root = json.refs[0]
+  assert.equal(root.type, 'object')
+
+  for (const key of ['modelMode', 'contextDefault', 'summaryMode']) {
+    const node = json.refs[root.dict[key]]
+    assert.equal(node.type, 'union')
+    assert.equal(node.meta.volatile, true)
+    assert.ok(Array.isArray(node.list) && node.list.length === 3)
+    for (const ref of node.list) {
+      const choice = json.refs[ref]
+      assert.equal(choice.type, 'const')
+      assert.equal(typeof choice.value, 'string')
+      assert.ok(choice.meta.description.zh && choice.meta.description.en)
+    }
+  }
+
+  const budget = json.refs[root.dict.maxContextChars]
+  assert.equal(budget.type, 'number')
+  assert.equal(budget.meta.max, 24_000)
+
+  const validated = Config['~standard'].validate({ modelMode: 'conversation', summaryMode: 'local', maxContextChars: 12_000 })
+  assert.equal(validated.issues, undefined)
+  assert.equal(validated.value.modelMode.get(), 'conversation')
+  assert.equal(validated.value.maxContextChars.get(), 12_000)
 })

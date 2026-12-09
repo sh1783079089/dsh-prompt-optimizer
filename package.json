@@ -1,6 +1,6 @@
 {
   "name": "@tick47/dsh-prompt-optimizer",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": false,
   "description": "Adds an Optimize button beside the message box: rewrites the draft prompt with the configured model, asks for missing details first, and feeds it a compressed digest of the current conversation.",
   "type": "module",
@@ -68,6 +68,16 @@
       "composer.actions": [
         {
           "id": "optimize",
+          "label": {
+            "zh": "优化提示词",
+            "en": "Optimize"
+          },
+          "icon": "sparkle"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "optimize-tool",
           "label": {
             "zh": "优化提示词",
             "en": "Optimize"

@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-09
+
+### Added
+
+- Added `composer.tools` (`optimize-tool`) entry for the DSH Go `+` drawer alongside `composer.actions`.
+- Upgraded `Config` schema with Schemastery `union`/`const` dropdown options and numeric bounds for the DSH Go native plugin settings page.
+- Improved DSH Go View v2 layout with `accent: "app"` and `collapsible` sections for the original draft and change notes.
+
+### Fixed
+
+- Removed top-level `export const inject = { optional: ['webServer'] }` which broke installation/loading under Cordis v4; both `webServer` and `dshGo` are now injected dynamically inside `apply`.
+
 ## [0.2.2] - 2026-12-09
 
 ### Added

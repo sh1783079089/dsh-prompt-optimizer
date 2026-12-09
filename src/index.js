@@ -47,28 +47,55 @@ function stringConfigField(description) {
   return {
     type: 'string',
     meta: { default: '', volatile: true, description },
-    toJSON() {
-      return { type: this.type, meta: { ...this.meta } }
-    },
   }
 }
-function numberConfigField(description) {
+function enumConfigField(description, choices) {
   return {
-    type: 'number',
-    meta: { default: 0, volatile: true, description },
-    toJSON() {
-      return { type: this.type, meta: { ...this.meta } }
-    },
+    type: 'union',
+    meta: { default: '', volatile: true, description },
+    choices,
   }
+}
+function numberConfigField(description, { min = 0, max } = {}) {
+  const meta = { default: 0, volatile: true, min, description }
+  if (max !== undefined) meta.max = max
+  return { type: 'number', meta }
 }
 const modelConfigFields = {
-  modelMode: stringConfigField({ zh: '优化时使用的模型模式（conversation / dedicated）', en: 'Model mode (conversation / dedicated)' }),
-  provider: stringConfigField({ zh: '专用模型提供商', en: 'Dedicated model provider' }),
+  modelMode: enumConfigField(
+    { zh: '优化时使用的模型', en: 'Model used for optimization' },
+    [
+      { value: '', description: { zh: '自动（按已配专用模型或对话模型）', en: 'Auto (dedicated if set, else conversation)' } },
+      { value: 'conversation', description: { zh: '使用对话模型', en: 'Use conversation model' } },
+      { value: 'dedicated', description: { zh: '使用优化专用模型', en: 'Use dedicated model' } },
+    ],
+  ),
+  provider: stringConfigField({ zh: '专用模型提供商（留空跟随对话；选目录模型可点顶部「在网页版设置」）', en: 'Dedicated model provider (leave blank for conversation model)' }),
   model: stringConfigField({ zh: '专用模型名称', en: 'Dedicated model ID' }),
-  contextDefault: stringConfigField({ zh: '默认是否携带会话上下文（on / off）', en: 'Default conversation context (on / off)' }),
-  summaryMode: stringConfigField({ zh: '上下文整理方式（ai / local）', en: 'Context preparation mode (ai / local)' }),
-  maxContextChars: numberConfigField({ zh: '上下文字符预算（默认 6000，上限 24000）', en: 'Context character budget (default 6000, max 24000)' }),
-  timeoutMs: numberConfigField({ zh: '请求总超时毫秒数（默认 90000）', en: 'Total request timeout in ms (default 90000)' }),
+  contextDefault: enumConfigField(
+    { zh: '会话上下文默认开关', en: 'Conversation context default' },
+    [
+      { value: '', description: { zh: '默认（开启）', en: 'Default (On)' } },
+      { value: 'on', description: { zh: '默认开启', en: 'On by default' } },
+      { value: 'off', description: { zh: '默认关闭', en: 'Off by default' } },
+    ],
+  ),
+  summaryMode: enumConfigField(
+    { zh: '上下文整理方式', en: 'How to prepare context' },
+    [
+      { value: '', description: { zh: '默认（AI 摘要）', en: 'Default (AI summary)' } },
+      { value: 'ai', description: { zh: 'AI 摘要', en: 'AI summary' } },
+      { value: 'local', description: { zh: '本地压缩', en: 'Local compression' } },
+    ],
+  ),
+  maxContextChars: numberConfigField(
+    { zh: '上下文字符预算（0 为默认 6000，上限 24000）', en: 'Context character budget (0 = default 6000, max 24000)' },
+    { min: 0, max: MAX_CONTEXT_CHARS },
+  ),
+  timeoutMs: numberConfigField(
+    { zh: '请求总超时毫秒数（0 为默认 90000）', en: 'Total request timeout in ms (0 = default 90000)' },
+    { min: 0, max: 600_000 },
+  ),
 }
 // Accepted string values; a field without an entry takes any non-empty string.
 const CONFIG_VALUES = {
@@ -85,14 +112,32 @@ export const Config = {
   meta: { default: {} },
   dict: modelConfigFields,
   toJSON() {
-    const fields = Object.entries(modelConfigFields)
-    return {
-      uid: 0,
-      refs: {
-        0: { type: 'object', meta: { default: {} }, dict: Object.fromEntries(fields.map(([key], index) => [key, index + 1])) },
-        ...Object.fromEntries(fields.map(([, field], index) => [index + 1, field.toJSON()])),
-      },
+    const refs = {}
+    const dict = {}
+    let nextUid = 1
+    for (const [key, field] of Object.entries(modelConfigFields)) {
+      if (field.type === 'union' && Array.isArray(field.choices)) {
+        const list = []
+        for (const choice of field.choices) {
+          const choiceUid = nextUid++
+          refs[choiceUid] = {
+            type: 'const',
+            meta: { required: true, description: choice.description },
+            value: choice.value,
+          }
+          list.push(choiceUid)
+        }
+        const fieldUid = nextUid++
+        refs[fieldUid] = { type: 'union', meta: { ...field.meta }, list }
+        dict[key] = fieldUid
+      } else {
+        const fieldUid = nextUid++
+        refs[fieldUid] = { type: field.type, meta: { ...field.meta } }
+        dict[key] = fieldUid
+      }
     }
+    refs[0] = { type: 'object', meta: { default: {} }, dict }
+    return { uid: 0, refs }
   },
   '~standard': {
     version: 1,
@@ -123,11 +168,10 @@ export const Config = {
   },
 }
 
-/** Optional browser carrier; the plugin also runs in dsh-go native hosts. */
-export const inject = { optional: ['webServer'] }
-
 /**
  * Register the HTTP endpoint (for Web UI) and the optional dsh-go native bridge.
+ * Both `webServer` and `dshGo` are injected dynamically inside `apply` rather
+ * than declared in top-level `inject` (Cordis v4 removed `{ optional }`).
  * @param ctx - context exposing the browser carrier, dsh-go bridge, and model services.
  * @param config - optional route, timeout, and context-budget overrides.
  */

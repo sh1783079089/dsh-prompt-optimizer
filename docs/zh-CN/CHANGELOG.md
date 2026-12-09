@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-09
+
+### Added
+
+- 新增 DSH Go 输入框 `+` 面板工具磁贴（`composer.tools` / `optimize-tool`），与胶囊入口共用逻辑。
+- 升级 `Config` schema：为模型模式、上下文开关和整理方式提供 Schemastery `union`/`const` 原生下拉选项，并为字符预算与超时补齐数值边界，完整适配 DSH Go 原生插件设置页。
+- 优化 DSH Go 视图 v2 布局：使用 `accent: "app"` 跟随应用主题色，并使用 `collapsible` 折叠原始草稿与改动说明。
+
+### Fixed
+
+- 移除不兼容 Cordis v4 的顶层 `export const inject = { optional: ['webServer'] }`，改为仅在 `apply` 内动态注入 `webServer` 和 `dshGo`，修复 DSH 无法安装/加载 0.2.2 的问题。
+
 ## [0.2.2] - 2026-12-09
 
 ### Added
